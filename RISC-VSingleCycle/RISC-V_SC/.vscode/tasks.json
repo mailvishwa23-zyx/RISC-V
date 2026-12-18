@@ -1,0 +1,15 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Simulate RISC-V (Icarus Verilog)",
+            "type": "shell",
+            "command": "mkdir -Force sim | Out-Null; iverilog -g2012 -o sim/sim.vvp rtl/*.v tb/top_tb.v; vvp sim/sim.vvp",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}

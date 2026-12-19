@@ -22,5 +22,7 @@ always @(*) begin
         default: immout = 32'b0;
     endcase
 end
+
+// Generating 32-bit immediate value from concatenated values to perform ALU operations, loading and other operations.
     
 endmodule

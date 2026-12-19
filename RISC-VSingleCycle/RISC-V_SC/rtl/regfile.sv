@@ -30,4 +30,7 @@ module regfile(input wire clk,
 assign rdata1 = (rd == 0)? 32'b0 : registers[rs1];
 assign rdata2 = (rd == 0)? 32'b0 : registers[rs2];
 
+
+// 32 32-bit register file.
+
 endmodule

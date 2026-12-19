@@ -1,0 +1,77 @@
+module data_mem (
+    input wire clk,
+    input wire [31:0] address,
+    input wire [31:0] write_data,
+    input wire [2:0] funct3,
+    input wire memwrite,
+    input wire memread,
+    output reg [31:0] read_data
+);
+
+    reg [31:0] mem [0:255];
+    wire [7:0] addr;
+    wire [1:0] byte_offset;
+    assign addr = address[9:2];
+    assign byte_offset = address[1:0];
+
+
+    integer i;
+
+    initial begin
+        for(i = 0; i <= 255; i++) begin
+            mem[i] = 32'b0;
+        end
+    end
+
+    always@(posedge clk) begin  // sw, sh, sb
+    if(memwrite) begin
+        case (funct3) 
+            3'b000: begin
+                case (byte_offset)
+                    2'b00: mem[addr][7:0] <= write_data[7:0];
+                    2'b01: mem[addr][15:8] <= write_data[7:0];
+                    2'b10: mem[addr][23:16] <= write_data[7:0];
+                    2'b11: mem[addr][31:24] <= write_data[7:0];
+                endcase
+            end
+            3'b001: begin
+                if(byte_offset[1] == 1'b0)begin
+                    mem[addr][15:0] <= write_data[15:0];
+                end else begin
+                    mem[addr][31:16] <= write_data[15:0];
+                end
+            end
+            3'b010: begin
+                mem[addr] <= write_data;
+            end
+            default: ;
+        endcase
+    end
+    end
+
+    reg [7:0] sel_byte;
+    reg [15:0] sel_half;
+
+    always@(*) begin
+        case (byte_offset)
+            2'b00: sel_byte = mem[addr][7:0];
+            2'b01: sel_byte = mem[addr][15:8];
+            2'b10: sel_byte = mem[addr][23:16];
+            2'b11: sel_byte = mem[addr][31:24]; 
+        endcase
+        sel_half = (byte_offset[1])? mem[addr][31:16] : mem[addr][15:0];
+
+        read_data = 32'b0;
+        if(memread) begin
+            case (funct3) 
+                3'b000: read_data = {{24{sel_byte[7]}}, sel_byte};
+                3'b001: read_data = {{16{sel_half[15]}}, sel_half};
+                3'b010: read_data = mem[addr];
+                3'b100: read_data = {24'd0, sel_byte};
+                3'b101: read_data = {16'd0, sel_half};
+                default: read_data = 32'b0;
+            endcase
+        end
+    end
+
+endmodule

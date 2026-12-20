@@ -1,7 +1,7 @@
 module pc (
     input wire clk,
     input wire rst,
-    input wire branch_taken,
+    input wire branch_taken,  // branch signal from control && branch completion signal from ALU
     input wire jump,
     input wire jalr,
     input wire [31:0] jalr_offset,

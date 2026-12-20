@@ -6,7 +6,7 @@ module controlunit (input wire [31:0] instr,
                     output reg memwrite,
                     output reg memread,
                     output reg branch,
-                    output reg [1:0] regwback,  // 00:ALU, 01: regwback, 10: PC + 4
+                    output reg [1:0] regwback,  // 00:ALU, 01: memtoreg, 10: PC + 4
                     output reg jump,
                     output reg jalr
 );
@@ -24,7 +24,7 @@ always @(*) begin
     jalr     = 1'b0;
     ALUsrcA  = 2'b0;
     ALUsrcB  = 1'b0;
-    ALUop    = 2'b0; // 00 indicates always add, 01 indicates always subtracr, 10 indicates decode funct3 and funct7
+    ALUop    = 2'b0; // 00 indicates always add, 01 indicates always subtract, 10 indicates decode funct3 and funct7
 
     case (opcode)
         7'b0000011: begin   // Load instructions 

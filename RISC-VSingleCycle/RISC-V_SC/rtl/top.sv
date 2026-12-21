@@ -5,52 +5,50 @@ module top (
 
     wire [31:0] instr;
     wire [31:0] addr;
-    wire [6:0] opcode = instr[6:0];
-    wire [2:0] funct3 = instr[14:12];
-    wire [6:0] funct7 = instr[31:25];
-    wire [4:0] rs1 = instr[19:15];
-    wire [4:0] rs2 = instr[24:20];
-    wire [4:0] rd  = instr[11:7];
+    wire [6:0] opcode  = instr[6:0];
+    wire [2:0] funct3  = instr[14:12];
+    wire [6:0] funct7  = instr[31:25];
+    wire [4:0] rs1     = instr[19:15];
+    wire [4:0] rs2     = instr[24:20];
+    wire [4:0] rd      = instr[11:7];
     wire [3:0] ALUcontrol;
     wire [1:0] ALUop;
     wire jump, jalr;
     wire [31:0] A, B;
     wire Zflag;
-    wire [31:0] Writedata;
+    wire [31:0] Writedata;  // RegisterFile
     wire [31:0] rdata1;
     wire [31:0] rdata2;
     wire branch_taken;
     wire Y0;
+    wire [31:0] jalr_offset;
+    wire [31:0] immout;
+    wire[1:0] ALUsrcA;
+    wire ALUsrcB;
+    wire regWrite;
+    wire memwrite;
+    wire memread;
+    wire branch;
+    wire [1:0] regwback;
+    wire [31:0] Y;
+    wire [31:0] read_data;
 
-    reg [31:0] immout;
-    
-    reg [1:0] ALUsrcA;
-    reg ALUsrcB;
-    reg [1:0] ALUop;
-    reg regWrite;
-    reg memwrite;
-    reg memread;
-    reg branch;
-    reg jump, jalr;
-    reg [1:0] regwback;
-    reg [31:0] Y;
-    reg [31:0] read_data;
-
-    assign A = (ALUsrcA == 00)? rdata1  : 
-               (ALUsrcA == 01)? addr  :
-               (ALUsrcA == 10)? 32'b0 ;
+    assign A = (ALUsrcA == 2'b00)? rdata1   : 
+               (ALUsrcA == 2'b01)? addr     : 
+               (ALUsrcA == 2'b10)? 32'b0    :
+                                   32'b0    ;
 
     assign B = (ALUsrcB)? immout : rdata2;
 
-    assign Writedata = (regwback == 00)?  Y              :
-                       (regwback == 01)?  read_data      :
-                       (regwback == 10)? (addr + 32'd4)  :
+    assign Writedata = (regwback == 2'b00)?  Y              :
+                       (regwback == 2'b01)?  read_data      :
+                       (regwback == 2'b10)? (addr + 32'd4)  :
                                           32'b0          ;
 
     assign Y0 = Y[0];
 
-    assign branch_taken = (branch && 
-                            (funct3 == 3'b000 && Zflag)  ||
+    assign branch_taken = branch && 
+                            ((funct3 == 3'b000 && Zflag)  ||
                             (funct3 == 3'b001 && ~Zflag) ||
                             (funct3 == 3'b100 && Y0)     ||
                             (funct3 == 3'b101 && ~Y0)    ||
@@ -58,15 +56,15 @@ module top (
                             (funct3 == 3'b111 && ~Y0))    ;
 
 
+    assign jalr_offset = rdata1 + immout;
 
-
-    .pc program_counter(.clk(clk),
+    pc program_counter(.clk(clk),
                         .rst(rst), 
                         .branch_taken(branch_taken), 
                         .jump(jump), 
                         .jalr(jalr), 
-                        .jalr_offset(), 
-                        .immout(),
+                        .jalr_offset(jalr_offset), 
+                        .immout(immout),
                         .pc(addr));
 
 
@@ -95,7 +93,7 @@ module top (
                            .opcode_5(opcode[5]), 
                            .ALUcontrol(ALUcontrol));
 
-    controlunit control_unit(.inst(instr),
+    controlunit control_unit(.instr(instr),
                              .ALUsrcA(ALUsrcA),
                              .ALUsrcB(ALUsrcB),
                              .regWrite(regWrite),
@@ -108,8 +106,8 @@ module top (
                              .jalr(jalr));
 
     data_mem data_memory(.clk(clk), 
-                         .address(addr), 
-                         .write_data(), 
+                         .address(Y), 
+                         .write_data(rdata2), 
                          .funct3(funct3),
                          .memwrite(memwrite),
                          .memread(memread),

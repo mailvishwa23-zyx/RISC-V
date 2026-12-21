@@ -4,9 +4,7 @@ module imem  (input wire [31:0] addr,
 
 reg [31:0] memory [0:1023];
 
-initial begin
-    $readmemh("program.hex", memory);
-end
+
 
 assign instr = memory[addr[11:2]];   // Because addr increases by 4 for every instruction, we divide it by 4.
     

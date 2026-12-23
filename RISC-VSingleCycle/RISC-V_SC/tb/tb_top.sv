@@ -8,6 +8,12 @@ module tb_riscvsc;
 
     always #5 clk = ~clk;
 
+    always @(posedge clk) begin
+        if (rst && u1.regWrite && u1.rd == 5'd11) begin
+            $display("Time=%0t | PC=0x%02h | x11 (Fib) = %0d", $time, u1.addr, u1.Writedata);
+        end
+    end
+
 
     initial begin
     
@@ -18,7 +24,9 @@ module tb_riscvsc;
         rst = 0;
 
         
-        $readmemh("programs/program.hex", u1.instruction_memory.memory);
+        $readmemh("programs/Fibonacci.hex", u1.instruction_memory.memory);
+
+        
 
         #20;
         rst = 1;
@@ -26,6 +34,8 @@ module tb_riscvsc;
         $finish;
 
     end
+
+        
 
     
 endmodule

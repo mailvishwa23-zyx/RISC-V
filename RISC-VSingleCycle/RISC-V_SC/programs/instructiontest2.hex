@@ -1,0 +1,33 @@
+10000113 // 0x00: addi  x2, x0, 256     -> sp = 0x100
+00001197 // 0x04: auipc x3, 1           -> x3 = 0x04 + 0x1000 = 0x00001004
+00500013 // 0x08: addi  x0, x0, 5       -> x0 must stay 0
+FFC00213 // 0x0C: addi  x4, x0, -4      -> x4 = 0xFFFFFFFC
+00300293 // 0x10: addi  x5, x0, 3       -> x5 = 0x00000003
+40428333 // 0x14: sub   x6, x5, x4      -> x6 = 3 - (-4) = 7
+005243B3 // 0x18: xor   x7, x4, x5      -> x7 = 0xFFFFFFFF
+0063F433 // 0x1C: and   x8, x7, x6      -> x8 = 0x00000007 (also saved across call)
+005414B3 // 0x20: sll   x9, x8, x5      -> x9 = 7 << 3 = 0x00000038 (56)
+00522533 // 0x24: slt   x10, x4, x5     -> x10 = 1 (-4 < 3 signed)
+005235B3 // 0x28: sltu  x11, x4, x5     -> x11 = 0 (0xFFFFFFFC < 3 unsigned is false)
+40525633 // 0x2C: sra   x12, x4, x5     -> x12 = 0xFFFFFFFF (arithmetic shift)
+005256B3 // 0x30: srl   x13, x4, x5     -> x13 = 0x1FFFFFFF (logical shift)
+00521463 // 0x34: bne   x4, x5, 8       -> Taken (-4 != 3), skips 0x38
+00170713 // 0x38: addi  x14, x14, 1     -> Skipped
+0042D463 // 0x3C: bge   x5, x4, 8       -> Taken (3 >= -4 signed), skips 0x40
+00270713 // 0x40: addi  x14, x14, 2     -> Skipped
+00527463 // 0x44: bgeu  x4, x5, 8       -> Taken (0xFFFFFFFC >= 3 unsigned), skips 0x48
+00470713 // 0x48: addi  x14, x14, 4     -> Skipped
+0042F463 // 0x4C: bgeu  x5, x4, 8       -> Not taken (3 >= 0xFFFFFFFC is false)
+00870713 // 0x50: addi  x14, x14, 8     -> x14 = 8 (proves all 4 branch outcomes)
+00A00793 // 0x54: addi  x15, x0, 10     -> Function arg = 10
+008000EF // 0x58: jal   x1, 8           -> Call func at 0x60, save ra = 0x5C
+0000006F // 0x5C: jal   x0, 0           -> Halt loop (reached only after JALR return)
+FF810113 // 0x60: addi  x2, x2, -8      -> Push stack frame (sp = 0xF8)
+00112223 // 0x64: sw    x1, 4(x2)       -> Save ra on stack
+00812023 // 0x68: sw    x8, 0(x2)       -> Save x8 (7) on stack
+00578413 // 0x6C: addi  x8, x15, 5      -> Clobber x8 = 10 + 5 = 15
+00141793 // 0x70: slli  x15, x8, 1      -> Return value x15 = 15 << 1 = 30 (0x1E)
+00012403 // 0x74: lw    x8, 0(x2)       -> Restore x8 = 7 from stack
+00412083 // 0x78: lw    x1, 4(x2)       -> Restore ra = 0x5C from stack
+00810113 // 0x7C: addi  x2, x2, 8       -> Pop stack frame (sp = 0x100)
+00008067 // 0x80: jalr  x0, 0(x1)       -> Return to 0x5C

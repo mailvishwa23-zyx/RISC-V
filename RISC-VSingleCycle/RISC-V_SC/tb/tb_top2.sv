@@ -38,7 +38,7 @@ module tb_riscvsc;
         $dumpfile("sim/dump.vcd");
         $dumpvars(0, tb_riscvsc);
 
-        $readmemh("programs/instrctiontest2.hex", u1.instruction_memory.memory);
+        $readmemh("programs/instructiontest2.hex", u1.instruction_memory.memory);
 
         rst = 1'b0;
         #20;

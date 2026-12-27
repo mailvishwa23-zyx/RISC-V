@@ -77,7 +77,7 @@ always @(*) begin
         7'b1101111: begin // J type
             regWrite = 1'b1;
             jump = 1'b1;
-            regwback = 2'b10;
+            regwback = 2'b10; // PC + 4
         end
         default: begin
             regWrite = 1'b0;

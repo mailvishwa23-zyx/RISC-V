@@ -6,31 +6,31 @@ module alu_control (
     output reg [3:0] ALUcontrol
 );
 
-localparam ADD  = 4'b0000;
-localparam SUB  = 4'b0001;
-localparam AND  = 4'b0010;
-localparam OR   = 4'b0011;
-localparam XOR  = 4'b0100;
-localparam SLL  = 4'b0101;
-localparam SRL  = 4'b0110;
-localparam SRA  = 4'b0111;
-localparam SLTU = 4'b1000;
-localparam SLT  = 4'b1001;
+localparam ADD     = 4'b0000;
+localparam SUB     = 4'b0001;
+localparam AND     = 4'b0010;
+localparam OR      = 4'b0011;
+localparam XOR     = 4'b0100;
+localparam SLL     = 4'b0101;
+localparam SRL     = 4'b0110;
+localparam SRA     = 4'b0111;
+localparam SLTU    = 4'b1000;
+localparam SLT     = 4'b1001;
 localparam DEFAULT = 4'b1111;
 
     always@(*) begin
         case (ALUop)
             2'b00: begin
-                ALUcontrol = ADD;  // Always ADD for Load and Store operation
+                ALUcontrol = ADD;   // Always ADD for Load and Store operation
             end 
-            2'b01: begin  // Branch operations (beq, bne, blt, bge, bgeu, bltu)
+            2'b01: begin            // Branch operations (beq, bne, blt, bge, bgeu, bltu)
                 case (funct3)
                     3'b000,
-                    3'b001: ALUcontrol = SUB;
+                    3'b001: ALUcontrol = SUB; // (beq, bne)
                     3'b100,
-                    3'b101: ALUcontrol = SLT;
+                    3'b101: ALUcontrol = SLT; // (blt, bge)
                     3'b110,
-                    3'b111: ALUcontrol = SLTU;
+                    3'b111: ALUcontrol = SLTU; // (bltu, bgeu)
                     default: ALUcontrol = DEFAULT;
                 endcase
             end

@@ -15,6 +15,7 @@ module top (
     wire [1:0] ALUop;
     wire jump, jalr;
     wire [31:0] A, B;
+    wire [31:0] Y;
     wire Zflag;
     wire [31:0] Writedata;  // RegisterFile
     wire [31:0] rdata1;
@@ -30,7 +31,6 @@ module top (
     wire memread;
     wire branch;
     wire [1:0] regwback;
-    wire [31:0] Y;
     wire [31:0] read_data;
 
     assign A = (ALUsrcA == 2'b00)? rdata1   : 

@@ -1,0 +1,49 @@
+RISC-V Pipelining 
+
+In single cycle, the clock cycle time take the worst case time of slowest instruction.
+Same way, we consider the slowest stage, from IF(Instruction Fetch), ID(Instruction Decode), EX(Execute), MEM(Access Data Memory), WB(Write Back) 
+
+RISC-V -- RISC-V is built for pipelined, therefore it has its advantages
+All instructions are same size(4 bytes) meaning, we can fetch them in the first stage, decode them in the second stage and so on
+
+Note: Consider each stage is executing for a clock cycle.
+
+Pipeline concepts: 
+Stall/bubble : A stall is initiated to resolve the hazard 
+Latency : The number of stages in a pipeline or number of stages between two instructions during execution
+
+Pipelining Hazards:
+Types
+1) Structural Hazards
+2) Data Hazards
+3) Control Hazards
+
+1) Structural Hazards
+	Basically two instructions conflicting for the same hardware resource
+	Ex: Von-Neumann's bottleneck
+	In Von-Neumann architechure, Instructions and data are stored in the same memory space, So in a 5 staged pipelined, If an instruction is accessing MEM, and the fourth instruction is fetching its instruction from the same memory, there will be a conflict
+	solutions are spliting memory, 
+	
+2) Data Hazards
+	When an instruction cannot execute in the proper clock cycle because data that is needed for the instruction is not yet available
+	Ex: An add instruction and sub instructions executing sequentially,
+	    add rd0, r1, r2
+		sub rd1, r1, r3
+		Since both of these instructions need r1, and they are sequential, they will have a conflict because the add instruction will writeback in cycle 5, but sub instruction need it in cycle 4. This particular hazard is called RAW(Read and Write) hazard.
+		To overcome this, We can use forwarding or bypassing.
+		
+		Forwarding: From the example, The result we need can be obtained as soon as the ALU add the fields and can be used/forwarded here
+		In hardware, we add a mux infront of ALU from which we can choose either the input from register file, data memory or the writeback stage
+		But forwarding don't necessarily prevent all the pipelining stalls, for example, when we use a load instruction instead of an add instruction, the result will only be available before/in the WB stage, but we need it in cycle 4 for sub, having to stall for a cycle,
+		This one is called load-use hazard.
+		We handle cases like these by either detecting and stall or reorder the code in software.
+		
+3) Control Hazards
+	When the instruction cannot execute in the proper clock cycle because the instruction that was fetched is not the one needed
+	It is also called a branch Hazard.
+	Ex: In a branch instruction, we have to determine whether we have to branch or not, but it cannot be done until the execute stage is finished and PC is updated.
+		So we can stall for a cycle and determine the PC value, then continue the pipeline.
+		But we can do better. We can do branch prediction. Instead of stalling for all branch instructions, what we can do is, for some instructions, predict that it will not branch and continue executing.
+		If it fails, we stall as usual. For some branch instructions, this is the case, where they are unlikely to branch often.
+		In some cases, we can say that branch almost certain, like the end of the loop, where we can stall or predict that branch will be taken.
+		

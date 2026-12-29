@@ -3,14 +3,14 @@ module top (
     input rst
 );
 
-    wire [31:0] instr;
-    wire [31:0] addr;
-    wire [6:0] opcode  = instr[6:0];
-    wire [2:0] funct3  = instr[14:12];
-    wire [6:0] funct7  = instr[31:25];
-    wire [4:0] rs1     = instr[19:15];
-    wire [4:0] rs2     = instr[24:20];
-    wire [4:0] rd      = instr[11:7];
+    wire [31:0] instrF, instrD;
+    wire [31:0] addrF;
+    wire [6:0] opcode   = instr[6:0];
+    wire [2:0] funct3   = instr[14:12];
+    wire [6:0] funct7   = instr[31:25];
+    wire [4:0] rs1D     = instr[19:15];
+    wire [4:0] rs2D     = instr[24:20];
+    wire [4:0] rdW      = instr[11:7];
     wire [3:0] ALUcontrol;
     wire [1:0] ALUop;
     wire jump, jalr;
@@ -24,14 +24,15 @@ module top (
     wire Y0;
     wire [31:0] jalr_offset;
     wire [31:0] immout;
-    wire[1:0] ALUsrcA;
+    wire [1:0] ALUsrcA;
     wire ALUsrcB;
-    wire regWrite;
+    wire regWriteW, regWriteD, regWriteM, regWriteE;
     wire memwrite;
     wire memread;
     wire branch;
     wire [1:0] regwback;
     wire [31:0] read_data;
+    wire [31:0] pc_plus4F;
 
     assign A = (ALUsrcA == 2'b00)? rdata1   : 
                (ALUsrcA == 2'b01)? addr     : 
@@ -58,28 +59,44 @@ module top (
 
     assign jalr_offset = rdata1 + immout;
 
-    pc program_counter(.clk(clk),
+    pc program_counter (.clk(clk),
                         .rst(rst), 
-                        .branch_taken(branch_taken), 
-                        .jump(jump), 
-                        .jalr(jalr), 
-                        .jalr_offset(jalr_offset), 
-                        .immout(immout),
-                        .pc(addr));
+                        .StallF(),
+                        .branch_takenE(branch_taken), 
+                        .jumpE(jump), 
+                        .jalrE(jalr), 
+                        .jalr_offsetE(jalr_offset), 
+                        .immoutE(immout),
+                        .pcE(), // From id_ex
+                        .pcF(addrF),
+                        .pc_plus4F(pc_plus4F));
 
 
-    imem instruction_memory(.addr(addr), 
-                            .instr(instr));
+    imem instruction_memory(.addrF(addrF), 
+                            .instrF(instrF));
+
+    IF_ID ifetch_idecode(.clk(clk),
+                         .rst(rst),
+                         .StallD(),
+                         .FlushD(),
+                         .instrF(instrF),
+                         .)
 
     regfile register_file(.clk(clk), 
                           .rst(rst), 
-                          .regWrite(regWrite), 
-                          .rs1(rs1), 
-                          .rs2(rs2), 
-                          .rd(rd), 
-                          .Writedata(Writedata), 
-                          .rdata1(rdata1), 
-                          .rdata2(rdata2));
+                          .regWriteW(regWriteW), 
+                          .rs1D(rs1D), 
+                          .rs2d(rs2D), 
+                          .rdW(rdW), 
+                          .WritedataW(WritedataW), 
+                          .rdata1D(rdata1D), 
+                          .rdata2D(rdata2D));
+
+    ID_EX idecode_execute(.clk(clk), .rst(rst), .FlushE(), .
+                          .pcD(), .pc_plus4D(), .ALUsrcAD(), .ALUsrcBD(), .regWriteD(), .ALUopD(), .memwriteD(), .memreadD(), .branchD(),
+                          .regwbackD(), .jumpD(), .jalrD(), .rdata1D(), .rdata2D(), .immoutD(), .rs1D(), .rs2D(), .rdD(), .funct3D(), .funct7_5D(), .opcode_5D(), 
+                          .pcE(), .pc_plus4E(), .ALUsrcAE(), .ALUsrcBE(), .regWriteE(), .ALUopE(), .memwriteE(), .memreadE(), .branchE(),
+                          .regwbackE(), .jumpE(), .jalrE(), .rdata1E(), .rdata2E(), .immoutE(), .rs1E(), .rs2E(), .rdE(), .funct3E(), .funct7_5E(), .opcode_5E())
 
     alu arithmetic_logicuint(.A(A), 
                              .B(B), 
@@ -113,8 +130,8 @@ module top (
                          .memread(memread),
                          .read_data(read_data));
 
-    immgen immediate_generation(.instr(instr),
-                                .immout(immout));
+    immgen immediate_generation(.instrD(instrD),
+                                .immoutD(immoutD));
 
     
     

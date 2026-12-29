@@ -69,7 +69,8 @@ module ID_EX (
             funct3E <= 3'b0;
             funct7_5E <= 1'b0;
             opcode_5E <= 1'b0;
-        end else begin
+        end 
+        else begin
             pcE <= pcD;
             pc_plus4E <= pc_plus4D;
             ALUsrcAE <= ALUsrcAD;

@@ -7,7 +7,9 @@ module pc (
     input logic jalr,
     input logic [31:0] jalr_offset,
     input logic [31:0] immout,
-    output logic [31:0] pc
+    input logic [31:0] pcE,
+    output logic [31:0] pc,
+    output logic [31:0] pc_plus4
 );
 
 logic [31:0] pc_plus4; 
@@ -16,7 +18,7 @@ logic [31:0] pc_next;
 logic [31:0] pc_target;
 
     adder inst1(.a(pc), .b(32'd4), .out(pc_plus4));
-    adder inst2(.a(pc), .b(immout), .out(pc_target));
+    adder inst2(.a(pcE), .b(immout), .out(pc_target));
 
     assign pc_jalr = {jalr_offset[31:1], 1'b0};  
 

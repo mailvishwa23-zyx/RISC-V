@@ -4,6 +4,7 @@ module ID_EX (
     input logic rst,
 
     input logic [31:0] pcD,
+    input logic [31:0] pc_plus4D,
     input logic [1:0] ALUsrcAD, // 00: rdata1, 01: auipc, 10: lui 
     input logic ALUsrcBD, // 0: rdata2, 1: imm
     input logic regWriteD, 
@@ -21,6 +22,7 @@ module ID_EX (
     input logic [4:0] rdD,
 
     output logic [31:0] pcE,
+    output logic [31:0] pc_plus4E,
     output logic [1:0] ALUsrcAE, // 00: rdata1, 01: auipc, 10: lui 
     output logic ALUsrcBE, // 0: rdata2, 1: imm
     output logic regWriteE, 
@@ -41,6 +43,7 @@ module ID_EX (
     always@(posedge clk) begin
         if(!rst || FlushE) begin
             pcE <= 32'b0;
+            pc_plus4E <= 32'b0;
             ALUsrcAE <= 2'b0;
             ALUsrcBE <= 1'b0;
             regWriteE <= 1'b0;
@@ -59,6 +62,7 @@ module ID_EX (
             rdE <= 5'b0;
         end else begin
             pcE <= pcD;
+            pc_plus4E <= pc_plus4D;
             ALUsrcAE <= ALUsrcAD;
             ALUsrcBE <= ALUsrcBD;
             regWriteE <= regWriteD;

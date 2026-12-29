@@ -12,14 +12,14 @@ module EX_MEM (
     input logic [31:0] write_dataE,
     input logic [31:0] pc_plus4E,
 
-    output logic regwriteM,
+    output logic regWriteM,
     output logic memwriteM,
     output logic memreadM,
     output logic [4:0] rdM,
     output logic [1:0] regwbackM,
     output logic [31:0] ALUresultM,
     output logic [31:0] write_dataM,
-    output logic [31:0] pc_plus4M,
+    output logic [31:0] pc_plus4M
 );
 
     always@(posedge clk) begin
@@ -27,7 +27,7 @@ module EX_MEM (
             regWriteM <= 1'b0;
             memwriteM <= 1'b0;
             memreadM <= 1'b0;
-            rsM <= 5'b0;
+            rdM <= 5'b0;
             regwbackM <= 2'b0;
             ALUresultM <= 32'b0;
             write_dataM <= 32'b0;

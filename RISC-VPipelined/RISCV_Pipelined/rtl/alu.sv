@@ -1,6 +1,6 @@
 module alu (input wire [31:0] A,
             input wire [31:0] B,
-            input wire [3:0] alu_ctrl,
+            input wire [3:0] alu_ctrlE,
             output reg [31:0] Y,
             output wire Zflag
 );
@@ -17,7 +17,7 @@ localparam SLTU = 4'b1000;
 localparam SLT  = 4'b1001;
 
 always @(*) begin
-    case (alu_ctrl)
+    case (alu_ctrlE)
         ADD : Y = A + B; //ADD
         SUB : Y = A - B; //SUB
         AND : Y = A & B; // AND

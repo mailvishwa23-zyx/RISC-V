@@ -10,8 +10,7 @@ module IF_ID (
 
     output logic [31:0] instrD,
     output logic [31:0] pcD,
-    output logic [31:0] pc_plus4D,
-
+    output logic [31:0] pc_plus4D
 );
 
     always@(posedge clk) begin

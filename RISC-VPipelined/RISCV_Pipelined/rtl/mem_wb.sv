@@ -14,7 +14,7 @@ module MEM_WB (
     output logic [4:0] rdW,
     output logic [31:0] read_dataW,
     output logic [31:0] pc_plus4W,
-    output logic [31:0] ALUresultW,
+    output logic [31:0] ALUresultW
 );
 
     always_ff @(posedge clk) begin : mem_wb

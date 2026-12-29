@@ -63,7 +63,7 @@ module data_mem (
 
         read_dataM = 32'b0;
         if(memreadM) begin
-            case (funct3) 
+            case (funct3M) 
                 3'b000: read_dataM = {{24{sel_byte[7]}}, sel_byte};
                 3'b001: read_dataM = {{16{sel_half[15]}}, sel_half};
                 3'b010: read_dataM = mem[addr];

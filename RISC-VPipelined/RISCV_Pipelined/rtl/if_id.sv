@@ -18,7 +18,7 @@ module IF_ID (
             pcD <= 32'b0;
             instrD <= 32'b0;
             pc_plus4D <= 32'b0;
-        end else if(StallD = 0) begin
+        end else if(StallD == 0) begin
             pcD <= pcF;
             instrD <= instrF;
             pc_plus4D <= pc_plus4F;

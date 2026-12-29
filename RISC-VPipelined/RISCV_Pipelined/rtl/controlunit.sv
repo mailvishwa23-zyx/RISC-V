@@ -1,95 +1,96 @@
-module controlunit (input wire [31:0] instr,
-                    output reg [1:0] ALUsrcA, // 00: rs1, 01: auipc, 10: lui 
-                    output reg ALUsrcB, // 0: rs2, 1: imm
-                    output reg regWrite, 
-                    output reg [1:0] ALUop,
-                    output reg memwrite,
-                    output reg memread,
-                    output reg branch,
-                    output reg [1:0] regwback,  // 00:ALU, 01: memtoreg, 10: PC + 4
-                    output reg jump,
-                    output reg jalr
+module controlunit (
+    input wire [31:0] instrD,
+    output reg [1:0] ALUsrcAD, // 00: rs1, 01: auipc, 10: lui 
+    output reg ALUsrcBD, // 0: rs2, 1: imm
+    output reg regWriteD, 
+    output reg [1:0] ALUopD,
+    output reg memwriteD,
+    output reg memreadD,
+    output reg branchD,
+    output reg [1:0] regwbackD,  // 00:ALU, 01: memtoreg, 10: PC + 4
+    output reg jumpD,
+    output reg jalrD
 );
 
-wire [6:0] opcode = instr[6:0];
+wire [6:0] opcode = instrD[6:0];
 
 always @(*) begin
 
-    regWrite = 1'b0;
-    memwrite = 1'b0;
-    memread  = 1'b0;
-    branch   = 1'b0;
-    regwback = 2'b0;
-    jump     = 1'b0;
-    jalr     = 1'b0;
-    ALUsrcA  = 2'b0;
-    ALUsrcB  = 1'b0;
-    ALUop    = 2'b0; // 00 indicates always add, 01 indicates always subtract, 10 indicates decode funct3 and funct7
+    regWriteD = 1'b0;
+    memwriteD = 1'b0;
+    memreadD  = 1'b0;
+    branchD   = 1'b0;
+    regwbackD = 2'b0;
+    jumpD     = 1'b0;
+    jalrD     = 1'b0;
+    ALUsrcAD  = 2'b0;
+    ALUsrcBD  = 1'b0;
+    ALUopD    = 2'b0; // 00 indicates always add, 01 indicates always subtract, 10 indicates decode funct3 and funct7
 
     case (opcode)
         7'b0000011: begin   // Load instructions 
-            memread = 1'b1;
-            regWrite = 1'b1;
-            ALUsrcB = 1'b1;
-            regwback = 2'b01;
+            memreadD = 1'b1;
+            regWriteD = 1'b1;
+            ALUsrcBD = 1'b1;
+            regwbackD = 2'b01;
         end
 
         7'b0100011: begin   // Store instructions
-            memwrite = 1'b1;
-            ALUsrcB = 1'b1;            
+            memwriteD = 1'b1;
+            ALUsrcBD = 1'b1;            
         end
         
         7'b0110111: begin   // Load upper immediate
-            regWrite = 1'b1;
-            ALUsrcB = 1'b1;   // Select U-imm
-            ALUsrcA = 2'b10; // Select 0
+            regWriteD = 1'b1;
+            ALUsrcBD = 1'b1;   // Select U-imm
+            ALUsrcAD = 2'b10; // Select 0
         end        
         7'b0010111: begin   // Add upper immediate
-            regWrite = 1'b1;
-            ALUsrcA = 2'b01; // Select PC 
-            ALUsrcB = 1'b1;  // Select U-imm 
+            regWriteD = 1'b1;
+            ALUsrcAD = 2'b01; // Select PC 
+            ALUsrcBD = 1'b1;  // Select U-imm 
         end
         
         7'b0010011: begin // I-type ALU 
-            ALUop = 2'b10;
-            ALUsrcB = 1'b1;
-            regWrite = 1'b1;
+            ALUopD = 2'b10;
+            ALUsrcBD = 1'b1;
+            regWriteD = 1'b1;
         end
 
         7'b1100111: begin  // JALR 
-            ALUsrcB = 1'b1;
-            regWrite = 1'b1; 
-            jalr = 1'b1;
-            jump = 1'b1;
-            regwback = 2'b10; // PC + 4
+            ALUsrcBD = 1'b1;
+            regWriteD = 1'b1; 
+            jalrD = 1'b1;
+            jumpD = 1'b1;
+            regwbackD = 2'b10; // PC + 4
         end
 
         7'b1100011: begin // Branch Instructions
-            ALUop = 2'b01;
-            branch = 1'b1;
+            ALUopD = 2'b01;
+            branchD = 1'b1;
         end  
 
         7'b0110011: begin  // R-type
-            ALUop = 2'b10;
-            regWrite = 1'b1;
+            ALUopD = 2'b10;
+            regWriteD = 1'b1;
         end      
 
         7'b1101111: begin // J type
-            regWrite = 1'b1;
-            jump = 1'b1;
-            regwback = 2'b10; // PC + 4
+            regWriteD = 1'b1;
+            jumpD = 1'b1;
+            regwbackD = 2'b10; // PC + 4
         end
         default: begin
-            regWrite = 1'b0;
-            memwrite = 1'b0;
-            memread  = 1'b0;
-            branch   = 1'b0;
-            regwback = 2'b0;
-            jump     = 1'b0;
-            jalr     = 1'b0;
-            ALUsrcA  = 2'b0;
-            ALUsrcB  = 1'b0;
-            ALUop    = 2'b0;
+            regWriteD = 1'b0;
+            memwriteD = 1'b0;
+            memreadD  = 1'b0;
+            branchD   = 1'b0;
+            regwbackD = 2'b0;
+            jumpD     = 1'b0;
+            jalrD     = 1'b0;
+            ALUsrcAD  = 2'b0;
+            ALUsrcBD  = 1'b0;
+            ALUopD    = 2'b0;
         end
     endcase
 end

@@ -17,7 +17,7 @@ logic [31:0] pc_next;
 logic [31:0] pc_target;
 
     adder inst1(.a(pcF), .b(32'd4), .out(pc_plus4F));
-    adder inst2(.a(pcE), .b(immout), .out(pc_target));
+    adder inst2(.a(pcE), .b(immoutE), .out(pc_target));
 
     assign pc_jalr = {jalr_offsetE[31:1], 1'b0};  
 

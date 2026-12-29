@@ -34,7 +34,7 @@ module hazard_unit (
 
 
         // Stalling Logic starts
-        lwstall = regwback_0E && (rdata != 5'b0) && ((rdE == rdata1D) || (rdE == rdata2D));
+        lwstall = regwback_0E && (rdata1D != 5'b0) && (rdata2D != 5'b0) && ((rdE == rdata1D) || (rdE == rdata2D));
         StallD  = lwstall;
         StallF  = lwstall;
         // Stalling Logic almost ends

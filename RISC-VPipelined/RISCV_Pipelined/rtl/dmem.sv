@@ -2,7 +2,7 @@ module data_mem (
     input wire clk,
     input wire [31:0] addressM,
     input wire [31:0] write_dataM,
-    input wire [2:0] funct3,
+    input wire [2:0] funct3M,
     input wire memwriteM,
     input wire memreadM,
     output reg [31:0] read_dataM
@@ -25,7 +25,7 @@ module data_mem (
 
     always@(posedge clk) begin  // sw, sh, sb
     if(memwriteM) begin
-        case (funct3) 
+        case (funct3M) 
             3'b000: begin
                 case (byte_offset)
                     2'b00: mem[addr][7:0] <= write_dataM[7:0];

@@ -71,6 +71,7 @@ always @(*) begin
             jalrD = 1'b1;
             jumpD = 1'b1;
             regwbackD = 2'b10; // PC + 4
+            rs1D_used = 1'b1;
         end
 
         7'b1100011: begin // Branch Instructions

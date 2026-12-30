@@ -13,7 +13,7 @@ module hazard_unit (
     input logic jumpE,
     input logic jalrE,
     input logic rs1D_used,
-    input logic rs2D_used
+    input logic rs2D_used,
 
     output logic StallD,
     output logic StallF,

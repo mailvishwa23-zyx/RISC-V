@@ -97,7 +97,7 @@ module top (
     wire [31:0] read_dataW;
     wire [31:0] ALUresultW;
     wire [1:0] regwbackW;
-
+    wire regwriteW;
     wire [31:0] resultdataW;
     wire [4:0] rdW;
 
@@ -107,8 +107,8 @@ module top (
     wire FlushD;
     wire FlushE;
     wire lwstall;
-    wire [2:0] ForwardAE;
-    wire [2:0] ForwardBE;
+    wire [1:0] ForwardAE;
+    wire [1:0] ForwardBE;
 
 
     assign write_dataE = SrcBE;
@@ -249,9 +249,9 @@ module top (
                             .read_dataM(read_dataM),
                             .pc_plus4M(pc_plus4M),
                             .ALUresultM(ALUresultM),
-                            .regWriteM(regWriteM),
-                            .regwbackM(regwbackM),
-                            .rdM(rdM),
+                            .regWriteW(regWriteW),
+                            .regwbackW(regwbackW),
+                            .rdW(rdW),
                             .read_dataW(read_dataW),
                             .pc_plus4W(pc_plus4W),
                             .ALUresultW(ALUresultW));
@@ -260,7 +260,7 @@ module top (
                                 .immoutD(immoutD));
 
     hazard_unit hazardunit(.rs1D(rs1D), .rs2D(rs2D), .rs1E(rs1E), .rs2E(rs2E), .rdM(rdM), .rdW(rdW), .rdE(rdE),
-                           .regwback_0E(regwback_0E), .regWriteM(regWriteM), .regWriteW(regWriteW), .branch_takenE(branch_takenE), .jumpE(jumpE), .jalr(jalr),
+                           .regwback_0E(regwback_0E), .regWriteM(regWriteM), .regWriteW(regWriteW), .branch_takenE(branch_takenE), .jumpE(jumpE), .jalrE(jalrE),
                            .StallD(StallD), .StallF(StallF), .FlushD(FlushD), .FlushE(FlushE), .lwstall(lwstall), .ForwardAE(ForwardAE), .ForwardBE(ForwardBE));
 
     

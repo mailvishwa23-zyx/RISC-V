@@ -38,7 +38,7 @@ localparam DEFAULT = 4'b1111;
                 case (funct3E)
                     3'b000: begin
                         if((funct7_5E && opcode_5E)) ALUcontrolE = SUB;
-                        else ALUcontrol = ADD; // ADD, ADDI
+                        else ALUcontrolE = ADD; // ADD, ADDI
                     end 
                     3'b001: ALUcontrolE = SLL; // SLL, SLLI
                     3'b010: ALUcontrolE = SLT; // SLT, SLTI

@@ -87,7 +87,6 @@ module top (
     wire [2:0] funct3M;
 
     wire [31:0] write_dataM;
-    wire [4:0] rdM;
 
     wire [31:0] read_dataM;
     
@@ -165,8 +164,8 @@ module top (
                          .rst(rst),
                          .StallD(StallD),
                          .FlushD(stallD),
-                         .instrF(instrF),
-                         .)
+                         .instrF(instrF)
+                         );
 
     regfile register_file(.clk(clk), 
                           .rst(rst), 
@@ -178,7 +177,7 @@ module top (
                           .rdata1D(rdata1D), 
                           .rdata2D(rdata2D));
 
-    ID_EX idecode_execute(.clk(clk), .rst(rst), .FlushE(FlushE), .
+    ID_EX idecode_execute(.clk(clk), .rst(rst), .FlushE(FlushE), 
                           .pcD(pcD), .pc_plus4D(pc_plus4D), .ALUsrcAD(ALUsrcAD), .ALUsrcBD(ALUsrcBD), .regWriteD(regWriteD), .ALUopD(ALUopD), .memwriteD(memwriteD), .memreadD(memreadD), .branchD(branchD),
                           .regwbackD(regwbackD), .jumpD(jumpD), .jalrD(jalrD), .rdata1D(rdata1D), .rdata2D(rdata2D), .immoutD(immoutD), .rs1D(rs1D), .rs2D(rs2D), .rdD(rdD), .funct3D(funct3D), .funct7_5D(funct7_5D), .opcode_5D(opcode_5D), 
                           .pcE(pcE), .pc_plus4E(pc_plus4E), .ALUsrcAE(ALUsrcAE), .ALUsrcBE(ALUsrcBE), .regWriteE(regWriteE), .ALUopE(ALUopE), .memwriteE(memwriteE), .memreadE(memreadE), .branchE(branchE),

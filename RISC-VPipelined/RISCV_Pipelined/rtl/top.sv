@@ -37,6 +37,8 @@ module top (
 
     wire funct7_5D  = funct7D[5];
     wire opcode_5D  = opcodeD[5]; 
+    wire rs1D_used;
+    wire rs2D_used;
 
     // Signals in Execute stage
 
@@ -97,7 +99,7 @@ module top (
     wire [31:0] read_dataW;
     wire [31:0] ALUresultW;
     wire [1:0] regwbackW;
-    wire regwriteW;
+    wire regWriteW;
     wire [31:0] resultdataW;
     wire [4:0] rdW;
 
@@ -210,7 +212,9 @@ module top (
                              .branchD(branchD),
                              .regwbackD(regwbackD),
                              .jumpD(jumpD),
-                             .jalrD(jalrD));
+                             .jalrD(jalrD),
+                             .rs1D_used(rs1D_used),
+                             .rs2D_used(rs2D_used));
 
     EX_MEM execute_memory(.clk(clk),
                           .rst(rst),
@@ -259,7 +263,7 @@ module top (
     immgen immediate_generation(.instrD(instrD),
                                 .immoutD(immoutD));
 
-    hazard_unit hazardunit(.rs1D(rs1D), .rs2D(rs2D), .rs1E(rs1E), .rs2E(rs2E), .rdM(rdM), .rdW(rdW), .rdE(rdE),
+    hazard_unit hazardunit(.rs1D(rs1D), .rs2D(rs2D), .rs1E(rs1E), .rs2E(rs2E), .rdM(rdM), .rdW(rdW), .rdE(rdE), .rs1D_used(rs1D_used), .rs2D_used(rs2D_used),
                            .regwback_0E(regwback_0E), .regWriteM(regWriteM), .regWriteW(regWriteW), .branch_takenE(branch_takenE), .jumpE(jumpE), .jalrE(jalrE),
                            .StallD(StallD), .StallF(StallF), .FlushD(FlushD), .FlushE(FlushE), .lwstall(lwstall), .ForwardAE(ForwardAE), .ForwardBE(ForwardBE));
 

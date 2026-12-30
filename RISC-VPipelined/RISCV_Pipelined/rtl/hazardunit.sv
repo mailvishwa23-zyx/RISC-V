@@ -12,6 +12,8 @@ module hazard_unit (
     input logic branch_takenE,
     input logic jumpE,
     input logic jalrE,
+    input logic rs1D_used,
+    input logic rs2D_used
 
     output logic StallD,
     output logic StallF,
@@ -33,7 +35,7 @@ module hazard_unit (
         else ForwardBE = 2'b00;
 
 
-        lwstall = regwback_0E && (rdE != 5'b0) && ((rdE == rs1D) || (rdE == rs2D));
+        lwstall = regwback_0E && (rdE != 5'b0) && (((rdE == rs1D) && rs1D_used) || ((rdE == rs2D) && rs2D_used));
         StallD  = lwstall;
         StallF  = lwstall;
 

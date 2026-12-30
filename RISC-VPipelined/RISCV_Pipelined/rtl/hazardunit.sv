@@ -38,7 +38,7 @@ module hazard_unit (
         StallF  = lwstall;
 
         FlushD = branch_takenE || jumpE || jalrE;
-        FlushE = lwstall || branch_taken || jumpE || jalrE;
+        FlushE = lwstall || branch_takenE || jumpE || jalrE;
 
     end
     

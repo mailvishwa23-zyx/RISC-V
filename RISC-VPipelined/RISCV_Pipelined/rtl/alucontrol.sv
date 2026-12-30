@@ -21,39 +21,39 @@ localparam DEFAULT = 4'b1111;
     always@(*) begin
         case (ALUopE)
             2'b00: begin
-                ALUcontrol = ADD;   // Always ADD for Load and Store operation
+                ALUcontrolE = ADD;   // Always ADD for Load and Store operation
             end 
             2'b01: begin            // Branch operations (beq, bne, blt, bge, bgeu, bltu)
                 case (funct3E)
                     3'b000,
-                    3'b001: ALUcontrol = SUB;  // (beq, bne)
+                    3'b001: ALUcontrolE = SUB;  // (beq, bne)
                     3'b100,
-                    3'b101: ALUcontrol = SLT;  // (blt, bge)
+                    3'b101: ALUcontrolE = SLT;  // (blt, bge)
                     3'b110,
-                    3'b111: ALUcontrol = SLTU; // (bltu, bgeu)
-                    default: ALUcontrol = DEFAULT;
+                    3'b111: ALUcontrolE = SLTU; // (bltu, bgeu)
+                    default: ALUcontrolE = DEFAULT;
                 endcase
             end
             2'b10: begin
                 case (funct3E)
                     3'b000: begin
-                        if((funct7_5E && opcode_5E)) ALUcontrol = SUB;
+                        if((funct7_5E && opcode_5E)) ALUcontrolE = SUB;
                         else ALUcontrol = ADD; // ADD, ADDI
                     end 
-                    3'b001: ALUcontrol = SLL; // SLL, SLLI
-                    3'b010: ALUcontrol = SLT; // SLT, SLTI
-                    3'b011: ALUcontrol = SLTU;// SLTU, SLTUI
-                    3'b100: ALUcontrol = XOR; // XOR, XORI
+                    3'b001: ALUcontrolE = SLL; // SLL, SLLI
+                    3'b010: ALUcontrolE = SLT; // SLT, SLTI
+                    3'b011: ALUcontrolE = SLTU;// SLTU, SLTUI
+                    3'b100: ALUcontrolE = XOR; // XOR, XORI
                     3'b101: begin
-                            if(funct7_5E == 1'b1) ALUcontrol = SRA; // SRA, SRAI
-                            else ALUcontrol = SRL; // SRL, SRLI
+                            if(funct7_5E == 1'b1) ALUcontrolE = SRA; // SRA, SRAI
+                            else ALUcontrolE = SRL; // SRL, SRLI
                     end
-                    3'b110: ALUcontrol = OR;  // OR, ORI
-                    3'b111: ALUcontrol = AND; // AND, ANDI
-                    default: ALUcontrol = DEFAULT;
+                    3'b110: ALUcontrolE = OR;  // OR, ORI
+                    3'b111: ALUcontrolE = AND; // AND, ANDI
+                    default: ALUcontrolE = DEFAULT;
                 endcase
             end
-            default: ALUcontrol = DEFAULT;
+            default: ALUcontrolE = DEFAULT;
         endcase
     end
 

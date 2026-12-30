@@ -9,7 +9,9 @@ module hazard_unit (
     input logic regwback_0E,
     input logic regWriteM,
     input logic regWriteW,
-    input logic branch_taken,
+    input logic branch_takenE,
+    input logic jumpE,
+    input logic jalrE,
 
     output logic StallD,
     output logic StallF,
@@ -22,7 +24,6 @@ module hazard_unit (
 
     always@(*) begin
        
-       // Forwarding Logic starts
         if((regWriteM && rs1E == rdM) && (rs1E != 5'b0))       ForwardAE = 2'b01;
         else if((regWriteW && rs1E == rdW) && (rs1E != 5'b0))  ForwardAE = 2'b10; 
         else ForwardAE = 2'b00;
@@ -30,19 +31,14 @@ module hazard_unit (
         if((regWriteM && rs2E == rdM) && (rs2E != 5'b0))       ForwardBE = 2'b01;
         else if((regWriteW && rs2E == rdW) && (rs2E != 5'b0))  ForwardBE = 2'b10; 
         else ForwardBE = 2'b00;
-        // Forwarding Logic ends
 
 
-        // Stalling Logic starts
         lwstall = regwback_0E && (rdE != 5'b0) && ((rdE == rs1D) || (rdE == rs2D));
         StallD  = lwstall;
         StallF  = lwstall;
-        // Stalling Logic almost ends
 
-        // Branch prediction starts
-        FlushD = branch_taken;
-        FlushE = lwstall || branch_taken;
-        // Branch and Stalling Logic ends
+        FlushD = branch_takenE || jumpE || jalrE;
+        FlushE = lwstall || branch_taken || jumpE || jalrE;
 
     end
     

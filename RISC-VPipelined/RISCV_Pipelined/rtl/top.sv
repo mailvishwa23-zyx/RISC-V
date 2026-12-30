@@ -3,72 +3,158 @@ module top (
     input rst
 );
 
-    wire [31:0] instrF, instrD;
-    wire [31:0] addrF;
-    wire [6:0] opcode   = instr[6:0];
-    wire [2:0] funct3   = instr[14:12];
-    wire [6:0] funct7   = instr[31:25];
-    wire [4:0] rs1D     = instr[19:15];
-    wire [4:0] rs2D     = instr[24:20];
-    wire [4:0] rdW      = instr[11:7];
-    wire [3:0] ALUcontrol;
-    wire [1:0] ALUop;
-    wire jump, jalr;
-    wire [31:0] A, B;
-    wire [31:0] Y;
-    wire Zflag;
-    wire [31:0] Writedata;  // RegisterFile
-    wire [31:0] rdata1;
-    wire [31:0] rdata2;
-    wire branch_taken;
-    wire Y0;
-    wire [31:0] jalr_offset;
-    wire [31:0] immout;
-    wire [1:0] ALUsrcA;
-    wire ALUsrcB;
-    wire regWriteW, regWriteD, regWriteM, regWriteE;
-    wire memwrite;
-    wire memread;
-    wire branch;
-    wire [1:0] regwback;
-    wire [31:0] read_data;
+    // Signals in Fetch stage
+
+    wire [31:0] instrF; 
+    wire [31:0] pcF;
     wire [31:0] pc_plus4F;
 
-    assign A = (ALUsrcA == 2'b00)? rdata1   : 
-               (ALUsrcA == 2'b01)? addr     : 
-               (ALUsrcA == 2'b10)? 32'b0    :
-                                   32'b0    ;
+    // Signals in Decode stage
 
-    assign B = (ALUsrcB)? immout : rdata2;
+    wire [31:0] instrD;
+    wire [31:0] pcD;
+    wire [31:0] pc_plus4D;
+    wire [31:0] rdata1D;
+    wire [31:0] rdata2D;
+    wire [6:0] opcodeD    = instrD[6:0]  ;
+    wire [2:0] funct3D    = instrD[14:12];
+    wire [6:0] funct7D    = instrD[31:25];
+    wire [4:0] rs1D       = instrD[19:15];
+    wire [4:0] rs2D       = instrD[24:20];
+    wire [4:0] rdD        = instrD[11:7] ;
+    wire [31:0] immoutD;
 
-    assign Writedata = (regwback == 2'b00)?  Y              :
-                       (regwback == 2'b01)?  read_data      :
-                       (regwback == 2'b10)? (addr + 32'd4)  :
-                                             32'b0          ;
+    wire [1:0] ALUsrcAD;
+    wire ALUsrcBD;
+    wire regWriteD;
+    wire [1:0] ALUopD;
+    wire memwriteD;
+    wire memreadD;
+    wire branchD;
+    wire [1:0] regwbackD;
+    wire jumpD;
+    wire jalrD;
 
-    assign Y0 = Y[0];
+    wire funct7_5D  = funct7D[5];
+    wire opcode_5D  = opcodeD[5]; 
 
-    assign branch_taken = branch && 
-                            ((funct3 == 3'b000 && Zflag) ||
-                            (funct3 == 3'b001 && ~Zflag) ||
-                            (funct3 == 3'b100 && Y0)     ||
-                            (funct3 == 3'b101 && ~Y0)    ||
-                            (funct3 == 3'b110 && Y0)     || 
-                            (funct3 == 3'b111 && ~Y0))    ;
+    // Signals in Execute stage
+
+    wire [31:0] pcE;
+    wire [31:0] pc_plus4E;
+    wire [31:0] rdata1E;
+    wire [31:0] rdata2E;
+    wire [4:0] rs1E;       
+    wire [4:0] rs2E;       
+    wire [4:0] rdE;   
+    wire [31:0] immoutE;
+    wire [2:0] funct3E;
+    wire funct7_5E;
+    wire opcode_5E; 
+
+    wire [1:0] ALUsrcAE;
+    wire ALUsrcBE;
+    wire regWriteE;
+    wire [1:0] ALUopE;
+    wire memwriteE;
+    wire memreadE;
+    wire branchE;
+    wire [1:0] regwbackE;
+    wire jumpE;
+    wire jalrE;
+
+    wire [31:0] ALUresultE;
+    wire Zflag;
+    wire [3:0]  ALUcontrolE;
+    wire [31:0] jalr_offsetE;
+    wire [31:0] A, B;
+    wire [31:0] SrcAE;
+    wire [31:0] SrcBE;
+    wire regwback_0E = regwbackE[0];
+    wire [31:0] write_dataE;
+    wire ALUresult_0E;
+
+    // Signals in Memory stage
+
+    wire [31:0] pc_plus4M;
+
+    wire regWriteM;
+    wire memwriteM;
+    wire memreadM;
+    wire [4:0] rdM;
+    wire [1:0] regwbackM;
+    wire [31:0] ALUresultM;
+    wire [2:0] funct3M;
+
+    wire [31:0] write_dataM;
+    wire [4:0] rdM;
+
+    wire [31:0] read_dataM;
+    
+    // Signals in Writeback stage
+
+    wire [31:0] pc_plus4W;
+    wire [31:0] read_dataW;
+    wire [31:0] ALUresultW;
+    wire [1:0] regwbackW;
+
+    wire [31:0] resultdataW;
+    wire [4:0] rdW;
+
+    // Hazard Unit Signals
+    wire StallF;
+    wire StallD;
+    wire FlushD;
+    wire FlushE;
+    wire lwstall;
+    wire ForwardAE;
+    wire ForwardBE;
 
 
-    assign jalr_offset = rdata1 + immout;
+    assign write_dataE = SrcBE;
+
+    assign SrcAE = (ForwardAE == 2'b01)? ALUresultM  :
+                   (ForwardAE == 2'b10)? resultdataW :
+                                         rdata1E     ;
+
+    assign SrcBE = (ForwardBE == 2'b01)? ALUresultM  :
+                   (ForwardBE == 2'b10)? resultdataW :
+                                         rdata2E     ;
+
+    assign A = (ALUsrcAE == 2'b00)? SrcAE    : 
+               (ALUsrcAE == 2'b01)? pcE      : 
+               (ALUsrcAE == 2'b10)? 32'b0    :
+                                    32'b0    ;
+
+    assign B = (ALUsrcBE)? immoutE : SrcBE;
+
+    assign resultdataW = (regwbackW == 2'b00)?  ALUresultW  :
+                         (regwbackW == 2'b01)?  read_dataW  :
+                         (regwbackW == 2'b10)?  pc_plus4W   :
+                                                32'b0       ;
+
+    assign ALUresult_0E = ALUresultE[0];
+
+    assign branch_takenE = branchE && 
+                            ((funct3E == 3'b000 && Zflag)           ||
+                            (funct3E == 3'b001 && ~Zflag)           ||
+                            (funct3E == 3'b100 && ALUresult_0E)     ||
+                            (funct3E == 3'b101 && ~ALUresult_0E)    ||
+                            (funct3E == 3'b110 && ALUresult_0E)     || 
+                            (funct3E == 3'b111 && ~ALUresult_0E))    ;
+
+    assign jalr_offsetE = SrcAE + immoutE;
 
     pc program_counter (.clk(clk),
                         .rst(rst), 
-                        .StallF(),
-                        .branch_takenE(branch_taken), 
-                        .jumpE(jump), 
-                        .jalrE(jalr), 
-                        .jalr_offsetE(jalr_offset), 
+                        .StallF(StallF),
+                        .branch_takenE(branch_takenE), 
+                        .jumpE(jumpE), 
+                        .jalrE(jalrE), 
+                        .jalr_offsetE(jalr_offsetE), 
                         .immoutE(immout),
-                        .pcE(), // From id_ex
-                        .pcF(addrF),
+                        .pcE(pcE), 
+                        .pcF(pcF),
                         .pc_plus4F(pc_plus4F));
 
 
@@ -77,8 +163,8 @@ module top (
 
     IF_ID ifetch_idecode(.clk(clk),
                          .rst(rst),
-                         .StallD(),
-                         .FlushD(),
+                         .StallD(StallD),
+                         .FlushD(stallD),
                          .instrF(instrF),
                          .)
 
@@ -92,46 +178,78 @@ module top (
                           .rdata1D(rdata1D), 
                           .rdata2D(rdata2D));
 
-    ID_EX idecode_execute(.clk(clk), .rst(rst), .FlushE(), .
-                          .pcD(), .pc_plus4D(), .ALUsrcAD(), .ALUsrcBD(), .regWriteD(), .ALUopD(), .memwriteD(), .memreadD(), .branchD(),
-                          .regwbackD(), .jumpD(), .jalrD(), .rdata1D(), .rdata2D(), .immoutD(), .rs1D(), .rs2D(), .rdD(), .funct3D(), .funct7_5D(), .opcode_5D(), 
-                          .pcE(), .pc_plus4E(), .ALUsrcAE(), .ALUsrcBE(), .regWriteE(), .ALUopE(), .memwriteE(), .memreadE(), .branchE(),
-                          .regwbackE(), .jumpE(), .jalrE(), .rdata1E(), .rdata2E(), .immoutE(), .rs1E(), .rs2E(), .rdE(), .funct3E(), .funct7_5E(), .opcode_5E())
+    ID_EX idecode_execute(.clk(clk), .rst(rst), .FlushE(FlushE), .
+                          .pcD(pcD), .pc_plus4D(pc_plus4D), .ALUsrcAD(ALUsrcAD), .ALUsrcBD(ALUsrcBD), .regWriteD(regWriteD), .ALUopD(ALUopD), .memwriteD(memwriteD), .memreadD(memreadD), .branchD(branchD),
+                          .regwbackD(regwbackD), .jumpD(jumpD), .jalrD(jalrD), .rdata1D(rdata1D), .rdata2D(rdata2D), .immoutD(immoutD), .rs1D(rs1D), .rs2D(rs2D), .rdD(rdD), .funct3D(funct3D), .funct7_5D(funct7_5D), .opcode_5D(opcode_5D), 
+                          .pcE(pcE), .pc_plus4E(pc_plus4E), .ALUsrcAE(ALUsrcAE), .ALUsrcBE(ALUsrcBE), .regWriteE(regWriteE), .ALUopE(ALUopE), .memwriteE(memwriteE), .memreadE(memreadE), .branchE(branchE),
+                          .regwbackE(regwbackE), .jumpE(jumpE), .jalrE(jalrE), .rdata1E(rdata1E), .rdata2E(rdata2E), .immoutE(immoutE), .rs1E(rs1E), .rs2E(rs2E), .rdE(rdE), .funct3E(funct3E), .funct7_5E(funct7_5E), .opcode_5E(opcode_5E));
 
     alu arithmetic_logicuint(.A(A), 
                              .B(B), 
-                             .alu_ctrl(ALUcontrol), 
-                             .Y(Y), 
+                             .alu_ctrlE(ALUcontrolE), 
+                             .Y(ALUresultE), 
                              .Zflag(Zflag)); 
 
-    alu_control alucontrol(.ALUop(ALUop), 
-                           .funct3(funct3), 
-                           .funct7_5(funct7[5]), 
-                           .opcode_5(opcode[5]), 
-                           .ALUcontrol(ALUcontrol));
+    alu_control alucontrol(.ALUopE(ALUopE), 
+                           .funct3E(funct3E), 
+                           .funct7_5E(funct7_5E), 
+                           .opcode_5E(opcode_5E), 
+                           .ALUcontrolE(ALUcontrolE));
 
-    controlunit control_unit(.instr(instr),
-                             .ALUsrcA(ALUsrcA),
-                             .ALUsrcB(ALUsrcB),
-                             .regWrite(regWrite),
-                             .ALUop(ALUop),
-                             .memwrite(memwrite),
-                             .memread(memread),
-                             .branch(branch),
-                             .regwback(regwback),
-                             .jump(jump),
-                             .jalr(jalr));
+    controlunit control_unit(.instrD(instrD),
+                             .ALUsrcAD(ALUsrcAD),
+                             .ALUsrcBD(ALUsrcBD),
+                             .regWriteD(regWriteD),
+                             .ALUopD(ALUopD),
+                             .memwriteD(memwriteD),
+                             .memreadD(memreadD),
+                             .branchD(branchD),
+                             .regwbackD(regwbackD),
+                             .jumpD(jumpD),
+                             .jalrD(jalrD));
+
+    EX_MEM execute_memory(.clk(clk),
+                          .rst(rst),
+                          .regWriteE(regWriteE),
+                          .memwriteE(memwriteE),
+                          .memreadE(memreadM),
+                          .rdE(rdE),
+                          .regwbackE(regwbackE),
+                          .ALUresultE(ALUresultE),
+                          .write_dataE(write_dataE),
+                          .pc_plus4E(pc_plus4E),
+                          .funct3E(funct3E),
+                          .regWriteM(regWriteM),
+                          .memwriteM(memwriteM),
+                          .memreadM(memreadM),
+                          .rdM(rdM),
+                          .regwbackM(regwbackM),
+                          .ALUresultM(ALUresultM),
+                          .write_dataM(write_dataM),
+                          .pc_plus4M(pc_plus4M),
+                          .funct3M(funct3M));
 
     data_mem data_memory(.clk(clk), 
-                         .address(Y), 
-                         .write_data(rdata2), 
-                         .funct3(funct3),
-                         .memwrite(memwrite),
-                         .memread(memread),
-                         .read_data(read_data));
+                         .addressM(ALUresultM), 
+                         .write_dataM(write_dataM), 
+                         .funct3M(funct3M),
+                         .memwriteM(memwriteM),
+                         .memreadM(memreadM),
+                         .read_dataM(read_dataM));
+
+    MEM_WB memory_writeback(.regWriteW(regWriteW),
+                            .regwbackW(regwbackW),
+                            .rdW(rdW),
+                            .read_dataW(read_dataW),
+                            .pc_plus4W(pc_plus4W),
+                            .ALUresultW(ALUresultW));
 
     immgen immediate_generation(.instrD(instrD),
                                 .immoutD(immoutD));
+
+    hazard_unit hazardunit(.rs1D(rs1D), .rs2D(rs2D), .rs1E(rs1E), .rs2E(rs2E), .rdM(rdM), .rdW(rdW), .rdE(rdE),
+                           .regwback_0E(regwback_0E), .regWriteM(regWriteM), .regWriteW(regWriteW), .branch_takenE(branch_takenE),
+                           .StallD(StallD), .StallF(StallF), .FlushD(FlushD), .FlushE(FlushE), .lwstall(lwstall), .ForwardAE(ForwardAE), .ForwardBE(ForwardBE));
 
     
     

@@ -3,7 +3,7 @@ module alu_control (
     input wire [2:0] funct3E,
     input wire funct7_5E,
     input wire opcode_5E,
-    output reg [3:0] ALUcontrol
+    output reg [3:0] ALUcontrolE
 );
 
 localparam ADD     = 4'b0000;
@@ -26,9 +26,9 @@ localparam DEFAULT = 4'b1111;
             2'b01: begin            // Branch operations (beq, bne, blt, bge, bgeu, bltu)
                 case (funct3E)
                     3'b000,
-                    3'b001: ALUcontrol = SUB; // (beq, bne)
+                    3'b001: ALUcontrol = SUB;  // (beq, bne)
                     3'b100,
-                    3'b101: ALUcontrol = SLT; // (blt, bge)
+                    3'b101: ALUcontrol = SLT;  // (blt, bge)
                     3'b110,
                     3'b111: ALUcontrol = SLTU; // (bltu, bgeu)
                     default: ALUcontrol = DEFAULT;

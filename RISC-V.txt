@@ -47,3 +47,51 @@ Types
 		If it fails, we stall as usual. For some branch instructions, this is the case, where they are unlikely to branch often.
 		In some cases, we can say that branch almost certain, like the end of the loop, where we can stall or predict that branch will be taken.
 		
+		
+
+Solving Hazards in detail
+
+1) Solving Data Hazards with Forwarding:
+	As said before, this hazard happens when an instruction tries to read a register that has not been written.
+	This is solved by adding 3:1 MUX infront of the ALU, choosing between register file, data memory, or the writeback stage. Two muxes for input a and input b.
+	The mux takes the control signal from "Hazard Unit" which is the hazard detection unit.
+	This hazard detection unit takes Rs1E and Rs2E as input from the execution stage, RdM and RdW as inputs from the memory and writeback stage, and also takes RegWriteM and RegWriteW as input signals to identify if the signals do need to be written back.
+	With this, Hazard unit computes its output for the mux (ALUResultM or ResultW).
+	Forwarding from that stage happens if that stage needs to write to a destination register AND the destination register matches the source register of the stage that requires it.
+	
+	/*
+	if((RegWriteM && (RsE1 == RdM)) & (RsE1 != 0))
+		ForwardAE = 01;
+	else if((RegWriteW && (RsE1 == Rdw)) & (RsE1 != 0))
+		ForwardAE = 10;
+	else ForwardAE = 00;
+	*/	register0 is always 0
+	
+	The forwarding method only solves RAW hazards of data hazards in RISC-V (although other hazards like WAW, WAR exist in various architectures, it does not exist in RISC-V)
+	
+2) Solving Data Hazards using stalling:
+	Since load instructions produce their result after the memory stage, which means a dependent instruction needs to wait for two cycles. So we stall the pipeline until the data needed is available.
+	We stall the pipeline by disabling the pipelining registers of that stage plus all the pipelining registers of the previous stages, and clearing/flushing the pipelining registers of the next stage.
+	Hazard unit needs to detect the load instruction to stall the pipeline, the conditions are:
+	The load instruction needs to be in the execution stage (Which can be identified when regwback[0]== 1) AND the load's destination register (RdE) needs to match either Rs1D or Rs1D (the operands of the instruction in decode stage)
+	
+	Stall by adding signal enable inputs (EN) to the fetch and decode pipeline registers, and a synchronous clear/reset to the execute pipeline register.
+	So when a load instruction arrives, StallD and StallF are asserted in decode(IF/ID) and fetch(here PC) registers. {Although fetch and decode stage share the pipelined registers, these signal are applied to two registers).
+	And FlushE is asserted asserted to clear the contents of execute stage pipelined registers.
+	
+	Hazard Unit produces lwstall signal to indicate when the pipeline should be stalled. When lwstall is true, all the stall signals are asserted.
+	/*
+	lwstall = regwback[0] & ((RsE == Rs1D) | (RsE == Rs2D))
+	StallD = StallF = FlushE = lwstall
+	*/
+	
+	In summary, when we detect the load instruction is in the EX stage, and a dependent instruction is in decode stage, we stall the instruction in decode stage by disabling the pipelining registers left to it, and clearing the register nexxt to it. 
+	
+3) Solving Control Hazards:
+	Also known as branch hazard. It happens because a branch instruction's decision of branching will not be identified till execution stage, by which time, the next two instructions are already fetched.
+	One way to solve the hazard is to stall for two cycle, but it defeats the purpose of the pipelined implementation.
+	We can solve it(more like improve) by making a branch prediction, where we predict if it will branch or not and make a desicion to continue to execute if the prediction is not to branch, and flush th esubsequent two instructions if the prediction is wrong.
+	It is called branch misprediction penalty.
+	When a branch is taken(Detected by either branch_taken), we need to clear the subsequent two pipelined registers must be flushed, that is FlushE and FlushD must be asserted
+	FlushD = branch_taken
+	FlushE = lwstall | branch_taken
